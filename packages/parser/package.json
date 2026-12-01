@@ -1,0 +1,59 @@
+{
+  "name": "@corgents/parser",
+  "description": "Static analysis for Corgents: scans Express, Fastify and NestJS code (or an OpenAPI spec) and generates AI-ready action definitions.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Chaman Yadav",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chaman56/corgents.git",
+    "directory": "packages/parser"
+  },
+  "homepage": "https://github.com/chaman56/corgents#readme",
+  "bugs": {
+    "url": "https://github.com/chaman56/corgents/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "llm",
+    "tools",
+    "static-analysis",
+    "ast",
+    "babel",
+    "express",
+    "openapi",
+    "mcp",
+    "corgents"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.26.0",
+    "@babel/traverse": "^7.26.0",
+    "@babel/types": "^7.26.0",
+    "@corgents/core": "^0.1.0",
+    "glob": "^14.0.7"
+  },
+  "devDependencies": {
+    "@types/babel__traverse": "^7.20.0"
+  }
+}
