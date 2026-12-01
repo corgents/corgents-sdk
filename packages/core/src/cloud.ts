@@ -59,6 +59,16 @@ export interface KnowledgeEntry {
     content: string;
 }
 
+/** Answer of `POST /api/knowledge/push`: file names, grouped by what happened to them. */
+export interface KnowledgePushResult {
+    created: string[];
+    updated: string[];
+    unchanged: string[];
+    deleted: string[];
+    /** Stored but not searchable, e.g. too short. */
+    failed: { filename: string; error: string }[];
+}
+
 /** A non-2xx answer from Corgents Cloud. `detail` is the cloud's `error` message, if it sent one. */
 export class CloudError extends Error {
     constructor(
@@ -123,20 +133,24 @@ export class CloudClient {
         });
     }
 
-    async pushKnowledge(entries: KnowledgeEntry[], workspaceId?: string): Promise<void> {
+    /** Mirror `entries` to the project's knowledge files: adds, updates and removes as needed. */
+    async pushKnowledge(entries: KnowledgeEntry[], workspaceId?: string): Promise<KnowledgePushResult> {
         const res = await fetch(`${this.serverUrl}/api/knowledge/push`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-api-key': this.apiKey },
             body: JSON.stringify({ workspaceId, entries }),
         });
-        if (!res.ok) throw new Error(`Corgents Cloud returned ${res.status}`);
+        if (!res.ok) throw new CloudError(res.status, await errorMessage(res));
+        return (await res.json()) as KnowledgePushResult;
     }
 
+    /** The knowledge files previously pushed to the project. */
     async pullKnowledge(workspaceId?: string): Promise<KnowledgeEntry[]> {
-        const res = await fetch(`${this.serverUrl}/api/knowledge/pull?workspaceId=${workspaceId}`, {
+        const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
+        const res = await fetch(`${this.serverUrl}/api/knowledge/pull${query}`, {
             headers: { 'x-api-key': this.apiKey },
         });
-        if (!res.ok) throw new Error(`Corgents Cloud returned ${res.status}`);
+        if (!res.ok) throw new CloudError(res.status, await errorMessage(res));
         const data = (await res.json()) as { entries: KnowledgeEntry[] };
         return data.entries;
     }

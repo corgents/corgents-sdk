@@ -16,8 +16,8 @@ export type { CorgentsRouterConfig, RequestLog } from './router.js';
 export { ContextManager } from './context.js';
 export type { ForwardValues } from './context.js';
 
-export { CloudClient, DEFAULT_SERVER_URL, resolveApiKey, resolveServerUrl } from './cloud.js';
-export type { ChatPayload, ConnectPayload, ConnectResponse, KnowledgeEntry } from './cloud.js';
+export { CloudClient, CloudError, DEFAULT_SERVER_URL, resolveApiKey, resolveServerUrl } from './cloud.js';
+export type { ChatPayload, ConnectPayload, ConnectResponse, KnowledgeEntry, KnowledgePushResult } from './cloud.js';
 
 export { discoverExpressRoutes, routeActionId } from './discovery.js';
 export type { DiscoveredRoute } from './discovery.js';
