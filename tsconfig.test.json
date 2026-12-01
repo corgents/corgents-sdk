@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "composite": false,
+        "declaration": false
+    },
+    "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts"],
+    "exclude": ["packages/*/tests/fixtures"]
+}

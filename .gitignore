@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# Secrets: never commit real env files (the .env.example templates are fine)
+.env
+.env.*
+!.env.example
+*.pem
+
+# Corgents local state (parser cache, optional credentials vault)
+.corgents/
+
+# Files written by `corgents export` / ad-hoc runs
+mcp.json
+openapi.json
+
+# Logs and OS / editor files
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
