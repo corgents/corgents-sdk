@@ -21,4 +21,4 @@ npx corgents init
 - `.claude/skills/corgents/SKILL.md` for Claude Code.
 - A section in `AGENTS.md` between `<!-- corgents:start -->` and `<!-- corgents:end -->` for Codex, Cursor and other agents. Existing content is never modified, and re-running is idempotent.
 
-The template is [`templates/SKILL.md`](templates/SKILL.md). See the [main README](../../README.md) for the full guide.
+The template is [`templates/SKILL.md`](templates/SKILL.md). For writing actions by hand, see [Actions](../../docs/actions.md).

@@ -19,6 +19,7 @@ Node.js 20+ is required. Packages build with TypeScript project references (`tsc
 - `packages/parser`: static analysis (detectors -> analyzers -> extractors -> generators).
 - `packages/cli`: the `corgents` command and the coding-agent skill template (`templates/SKILL.md`).
 - `examples/`: small apps that use the workspace packages.
+- `docs/`: the user guides linked from the README. Keep them short, with an example for each feature.
 
 ## Pull requests
 

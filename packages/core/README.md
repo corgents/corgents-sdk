@@ -46,4 +46,4 @@ Lower-level building blocks are exported too: `ActionExecutor`, `CorgentsRouter`
 
 Environment variables: `CORGENTS_API_KEY`, `CORGENTS_SERVER_URL` (default `https://app.corgents.com`), `CORGENTS_PUBLIC_URL`, `CORGENTS_DEBUG=1`.
 
-See the [main README](../../README.md) for concepts, the security model and the full guide.
+Guides: [Actions](../../docs/actions.md) · [Authentication](../../docs/authentication.md) · [Chat widget](../../docs/widget.md) · [Reference](../../docs/reference.md)
