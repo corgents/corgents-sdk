@@ -59,6 +59,27 @@ export interface KnowledgeEntry {
     content: string;
 }
 
+/** A non-2xx answer from Corgents Cloud. `detail` is the cloud's `error` message, if it sent one. */
+export class CloudError extends Error {
+    constructor(
+        readonly status: number,
+        readonly detail?: string,
+    ) {
+        super(`Corgents Cloud returned ${status}${detail ? `: ${detail}` : ''}`);
+        this.name = 'CloudError';
+    }
+}
+
+/** The `error` field of a JSON error body, if there is one. */
+async function errorMessage(res: Response): Promise<string | undefined> {
+    try {
+        const body = (await res.json()) as { error?: unknown };
+        return typeof body?.error === 'string' ? body.error : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 export class CloudClient {
     constructor(
         readonly serverUrl: string,
@@ -77,10 +98,13 @@ export class CloudClient {
         return res.text();
     }
 
-    /** Send a chat turn. The caller streams `response.body` back to the widget. */
+    /**
+     * Send a chat turn. The caller streams `response.body` back to the widget.
+     * Throws a CloudError carrying the cloud's own message (e.g. "No LLM model configured").
+     */
     async chat(payload: Omit<ChatPayload, 'apiKey'>): Promise<Response> {
         const res = await this.post('/api/sdk/chat', { apiKey: this.apiKey, ...payload });
-        if (!res.ok) throw new Error(`Corgents Cloud returned ${res.status} for chat`);
+        if (!res.ok) throw new CloudError(res.status, await errorMessage(res));
         return res;
     }
 

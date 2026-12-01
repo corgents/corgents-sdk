@@ -11,8 +11,19 @@
 // ContextManager under the chat session id, and only the key names go to the cloud.
 
 import type { Router } from 'express';
-import type { CloudClient } from './cloud.js';
+import { CloudError, type CloudClient } from './cloud.js';
 import type { ContextManager } from './context.js';
+
+/**
+ * What the widget shows when a chat turn fails. The cloud's own message is
+ * passed on (they are setup problems such as "No LLM model configured" and
+ * contain no secrets); anything else gets a generic line.
+ */
+function chatErrorText(err: unknown): string {
+    if (err instanceof CloudError && err.detail) return `⚠️ The assistant is unavailable: ${err.detail}`;
+    if (err instanceof CloudError) return `⚠️ The assistant is unavailable (Corgents Cloud returned ${err.status}).`;
+    return '⚠️ The assistant could not be reached. Please try again.';
+}
 
 export function mountWidgetRoutes(router: Router, cloud: CloudClient, contextManager: ContextManager): void {
     router.get('/widget.js', async (_req, res) => {
@@ -89,9 +100,10 @@ export function mountWidgetRoutes(router: Router, cloud: CloudClient, contextMan
             }
             res.end();
         } catch (err) {
-            console.error(`[corgents] Chat proxy error: ${(err as Error).message}`);
+            console.error(`[corgents] Chat failed: ${(err as Error).message}`);
             if (!res.headersSent) res.setHeader('Content-Type', 'text/event-stream');
-            res.write(`data: ${JSON.stringify({ content: '\n\nSorry, an error occurred.' })}\n\n`);
+            // `type: 'error'` is what the widget renders; an event without a type is ignored.
+            res.write(`data: ${JSON.stringify({ type: 'error', content: chatErrorText(err) })}\n\n`);
             res.write('data: [DONE]\n\n');
             res.end();
         }

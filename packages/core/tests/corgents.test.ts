@@ -211,7 +211,23 @@ describe('Corgents: end to end with a fake cloud', () => {
         new Corgents({ apiKey: 'k', serverUrl: CLOUD }).attach(app);
 
         const res = await request(app).post('/corgents/chat').send({ messages: [] });
-        expect(res.text).toBe('data: {"content":"\\n\\nSorry, an error occurred."}\n\ndata: [DONE]\n\n');
+        expect(res.text).toBe(
+            'data: {"type":"error","content":"⚠️ The assistant could not be reached. Please try again."}\n\ndata: [DONE]\n\n',
+        );
+    });
+
+    it("passes the cloud's error message to the widget as an error event", async () => {
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.stubGlobal('fetch', async () => Response.json({ error: 'No LLM model configured.' }, { status: 500 }));
+        const app = express();
+        app.use(express.json());
+        new Corgents({ apiKey: 'k', serverUrl: CLOUD }).attach(app);
+
+        const res = await request(app).post('/corgents/chat').send({ messages: [{ role: 'user', content: 'hi' }] });
+        expect(res.text).toBe(
+            'data: {"type":"error","content":"⚠️ The assistant is unavailable: No LLM model configured."}\n\ndata: [DONE]\n\n',
+        );
+        expect(errors).toHaveBeenCalledWith('[corgents] Chat failed: Corgents Cloud returned 500: No LLM model configured.');
     });
 });
 
