@@ -79,13 +79,23 @@ export function mountWidgetRoutes(router: Router, cloud: CloudClient, contextMan
                 query: clientQueryParams,
             });
 
-            const reply = await cloud.chat({
-                messages,
-                userId,
-                sessionId,
-                endUser: context.endUser,
-                clientContextKeys: contextManager.getKeys(), // names only, never values
+            // The user pressed Stop or left the page: cancel the turn upstream too,
+            // so the cloud stops the agent instead of running more actions.
+            const upstream = new AbortController();
+            res.on('close', () => {
+                if (!res.writableFinished) upstream.abort();
             });
+
+            const reply = await cloud.chat(
+                {
+                    messages,
+                    userId,
+                    sessionId,
+                    endUser: context.endUser,
+                    clientContextKeys: contextManager.getKeys(), // names only, never values
+                },
+                upstream.signal,
+            );
 
             res.setHeader('Content-Type', 'text/event-stream');
             res.setHeader('Cache-Control', 'no-cache');
@@ -93,13 +103,13 @@ export function mountWidgetRoutes(router: Router, cloud: CloudClient, contextMan
 
             if (reply.body) {
                 const reader = reply.body.getReader();
-                res.on('close', () => void reader.cancel().catch(() => {}));
                 for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
                     res.write(chunk.value);
                 }
             }
             res.end();
         } catch (err) {
+            if (res.destroyed || res.writableEnded) return; // the client is gone; nothing to tell it
             console.error(`[corgents] Chat failed: ${(err as Error).message}`);
             if (!res.headersSent) res.setHeader('Content-Type', 'text/event-stream');
             // `type: 'error'` is what the widget renders; an event without a type is ignored.

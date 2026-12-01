@@ -216,6 +216,49 @@ describe('Corgents: end to end with a fake cloud', () => {
         );
     });
 
+    it('cancels the cloud request when the browser stops the reply', async () => {
+        // The cloud streams one token and then keeps the turn open, like a slow agent.
+        let cloudSignal: AbortSignal | undefined;
+        vi.stubGlobal('fetch', async (input: string | URL, init: RequestInit = {}) => {
+            if (!String(input).startsWith(CLOUD)) return realFetch(input, init);
+            cloudSignal = init.signal ?? undefined;
+            const body = new ReadableStream({
+                start(controller) {
+                    controller.enqueue(new TextEncoder().encode('data: {"type":"token","content":"Hel"}\n\n'));
+                    init.signal?.addEventListener('abort', () => controller.error(init.signal!.reason));
+                },
+            });
+            return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
+        });
+
+        const app = express();
+        app.use(express.json());
+        const corgents = new Corgents({ apiKey: 'k', serverUrl: CLOUD, discoverRoutes: false });
+        corgents.attach(app);
+        const { server, base } = await listen(app);
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        try {
+            const browser = new AbortController();
+            const res = await realFetch(`${base}/corgents/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId: 's1', messages: [{ role: 'user', content: 'hi' }] }),
+                signal: browser.signal,
+            });
+            const reader = res.body!.getReader();
+            expect(new TextDecoder().decode((await reader.read()).value)).toContain('"Hel"');
+            expect(cloudSignal?.aborted).toBe(false);
+
+            browser.abort(); // the user pressed Stop
+            await vi.waitFor(() => expect(cloudSignal?.aborted).toBe(true));
+            expect(errors).not.toHaveBeenCalled(); // stopping is not an error
+        } finally {
+            corgents.close();
+            server.close();
+        }
+    });
+
     it("passes the cloud's error message to the widget as an error event", async () => {
         const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
         vi.stubGlobal('fetch', async () => Response.json({ error: 'No LLM model configured.' }, { status: 500 }));

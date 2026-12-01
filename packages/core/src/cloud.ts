@@ -101,9 +101,10 @@ export class CloudClient {
     /**
      * Send a chat turn. The caller streams `response.body` back to the widget.
      * Throws a CloudError carrying the cloud's own message (e.g. "No LLM model configured").
+     * Aborting `signal` cancels the turn; the cloud then stops the agent.
      */
-    async chat(payload: Omit<ChatPayload, 'apiKey'>): Promise<Response> {
-        const res = await this.post('/api/sdk/chat', { apiKey: this.apiKey, ...payload });
+    async chat(payload: Omit<ChatPayload, 'apiKey'>, signal?: AbortSignal): Promise<Response> {
+        const res = await this.post('/api/sdk/chat', { apiKey: this.apiKey, ...payload }, signal);
         if (!res.ok) throw new CloudError(res.status, await errorMessage(res));
         return res;
     }
@@ -140,11 +141,12 @@ export class CloudClient {
         return data.entries;
     }
 
-    private post(path: string, body: unknown): Promise<Response> {
+    private post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
         return fetch(`${this.serverUrl}${path}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
+            signal,
         });
     }
 }
