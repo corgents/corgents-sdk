@@ -14,7 +14,7 @@ npx corgents init
 | `corgents skill` | Install or update the coding-agent skill only |
 | `corgents list` | Print the actions in `corgents/actions.json` |
 | `corgents export --format mcp` | Write an MCP tool manifest (`mcp.json`) |
-| `corgents knowledge push` / `pull` | Sync `corgents/knowledge/*.md` with Corgents Cloud. **Not supported by Corgents Cloud yet**; add knowledge in the dashboard instead |
+| `corgents knowledge push` / `pull` | Upload `corgents/knowledge/*.md` to your project's knowledge base, or download it. Push mirrors the folder; knowledge added in the dashboard is not affected |
 
 ## The coding-agent skill
 

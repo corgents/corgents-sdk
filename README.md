@@ -14,15 +14,61 @@
 
 ```mermaid
 flowchart LR
-    W["Chat widget<br/>(browser)"] -- message --> S["@corgents/core<br/>(your server)"]
-    S -- "message, no secrets" --> C["Corgents Cloud<br/>(agent + LLM)"]
-    C -- "call action" --> S
-    S -- "runs your code" --> A["Your routes,<br/>services, database"]
+    subgraph B["End user's browser"]
+        W["Chat widget"]
+    end
+
+    subgraph Y["Your server"]
+        SDK["@corgents/core"]
+        CACHE[("Session cache<br/>user's token")]
+        ACT["Your actions,<br/>services and database"]
+    end
+
+    subgraph C["Corgents Cloud"]
+        AG["Agent loop"]
+        KB[("Knowledge base")]
+    end
+
+    LLM(["Your LLM provider"])
+
+    W <-- "chat + token,<br/>streamed reply" --> SDK
+    SDK --- CACHE
+    SDK -- "runs as the user" --> ACT
+    SDK <-- "chat with key names only,<br/>action calls" --> AG
+    AG <--> LLM
+    AG <--> KB
 ```
 
-1. You register **actions** on your Express server: functions the agent may call.
-2. A user chats in the **widget**. The agent runs in Corgents Cloud and decides which action to call.
-3. The cloud calls back into your server, and the SDK runs the action **as that user**. Their token stays on your server; the cloud only sees the key's name.
+- **Your server** runs `@corgents/core`. It holds your actions and the user's token.
+- **Corgents Cloud** runs the agent with your LLM, and searches your knowledge base.
+- **The widget** only talks to your server, never directly to the cloud.
+
+### One chat turn
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Widget (browser)
+    participant S as Your server<br/>(@corgents/core)
+    participant C as Corgents Cloud
+    participant L as Your LLM
+
+    Note over S,C: On startup, the SDK registers your actions with the cloud
+    W->>S: message + accessToken
+    Note over S: caches the token for this chat
+    S->>C: message + key names only ("accessToken")
+    C->>L: conversation + your actions as tools
+    L-->>C: call cancel_order { orderId: "ord_2" }
+    C->>S: run cancel_order (chat id, no token)
+    Note over S: looks up the token,<br/>runs your handler as the user
+    S-->>C: result
+    C->>L: result
+    L-->>C: final answer
+    C-->>S: reply, streamed
+    S-->>W: reply, streamed
+```
+
+The token never leaves your server. The cloud only learns its name (`accessToken`), and asks your server to run actions by chat id. See [Authentication](docs/authentication.md).
 
 ## Quickstart
 
@@ -91,6 +137,7 @@ Get the API key from the Corgents dashboard, and add an LLM in its **LLM Setting
 | [Actions](docs/actions.md) | write actions, or generate them from your routes |
 | [Authentication](docs/authentication.md) | let actions act as the signed-in user, and see what the cloud can and can't see |
 | [Chat widget](docs/widget.md) | add the widget and control it from your page |
+| [Knowledge base](docs/knowledge.md) | give the agent your docs, FAQs and policies from your repo or the dashboard |
 | [Reference](docs/reference.md) | look up config options, environment variables and the routes the SDK mounts |
 | [CLI](packages/cli/README.md) | use `corgents init`, `generate`, `export` and more |
 
