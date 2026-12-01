@@ -1,0 +1,54 @@
+{
+  "name": "@corgents/core",
+  "description": "Corgents runtime SDK: let an AI agent call actions in your Express app while end-user secrets stay on your server.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Chaman Yadav",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chaman56/corgents.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/chaman56/corgents#readme",
+  "bugs": {
+    "url": "https://github.com/chaman56/corgents/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "llm",
+    "tools",
+    "function-calling",
+    "express",
+    "sdk",
+    "chat-widget",
+    "corgents"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "peerDependencies": {
+    "express": "^4.17.0 || ^5.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "express": "^4.21.2"
+  }
+}
