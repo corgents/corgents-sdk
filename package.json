@@ -7,7 +7,7 @@
   "author": "Chaman Yadav",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chaman56/corgents.git"
+    "url": "git+https://github.com/corgents/corgents-sdk.git"
   },
   "workspaces": [
     "packages/core",

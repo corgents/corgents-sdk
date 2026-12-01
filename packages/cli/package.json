@@ -6,12 +6,12 @@
   "author": "Chaman Yadav",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chaman56/corgents.git",
+    "url": "git+https://github.com/corgents/corgents-sdk.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/chaman56/corgents#readme",
+  "homepage": "https://github.com/corgents/corgents-sdk#readme",
   "bugs": {
-    "url": "https://github.com/chaman56/corgents/issues"
+    "url": "https://github.com/corgents/corgents-sdk/issues"
   },
   "engines": {
     "node": ">=20"
