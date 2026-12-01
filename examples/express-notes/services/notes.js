@@ -151,10 +151,24 @@ function cleanString(value, name, max, { trim = true } = {}) {
 
 function cleanTags(value) {
     if (value === undefined || value === null || value === '') return [];
-    const list = Array.isArray(value) ? value : String(value).split(',');
+    const list = Array.isArray(value) ? value : parseTagString(String(value));
     const tags = [...new Set(list.map(normalizeTag).filter(Boolean))];
     if (tags.length > LIMITS.tags) throw new ValidationError(`A note can have at most ${LIMITS.tags} tags.`);
     return tags;
+}
+
+/** "work, ideas" from the UI, or '["work","ideas"]' when a model sends the array as a JSON string. */
+function parseTagString(value) {
+    const trimmed = value.trim();
+    if (trimmed.startsWith('[')) {
+        try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) return parsed.map(String);
+        } catch {
+            // not JSON: fall back to splitting on commas below
+        }
+    }
+    return trimmed.split(',');
 }
 
 function normalizeTag(tag) {
