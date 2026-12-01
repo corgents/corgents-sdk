@@ -1,14 +1,36 @@
 # express-basic
 
-A plain Express users API (`/api/users`, list / get / create / delete) with no Corgents code yet.
-Add Corgents yourself to try the SDK:
+A plain Express users API with **no Corgents code yet**. Use it to try adding Corgents yourself.
+
+| Route | |
+|---|---|
+| `GET /api/users?search=` | List users |
+| `GET /api/users/:id` | Get one user |
+| `POST /api/users` | Create a user: `{ name, email }` |
+| `DELETE /api/users/:id` | Delete a user |
+
+## Add Corgents
+
+From the repository root, run `npm install && npm run build` once. Then:
 
 ```bash
+cd examples/express-basic
 cp .env.example .env    # add your CORGENTS_API_KEY
 npx corgents init       # scaffold corgents/
 npx corgents generate   # turn the routes into corgents/actions.json
-npm start               # http://localhost:4000 (from the repo root: npm run build first)
 ```
 
-Then attach it in `app.js` (`const corgents = require('./corgents')`, `corgents.attach(app)` before
-`app.listen`) and add `<script src="/corgents/widget.js"></script>` to `public/index.html`.
+Attach it in `app.js`, just before `app.listen`:
+
+```js
+const corgents = require('./corgents');
+corgents.attach(app);
+```
+
+Add the widget to `public/index.html`:
+
+```html
+<script src="/corgents/widget.js"></script>
+```
+
+Then `npm start` (http://localhost:4000) and ask: *"Who are our users?"* or *"Add a user named Dana, dana@example.com."*
