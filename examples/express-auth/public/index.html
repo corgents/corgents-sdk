@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corgents: express-auth</title>
+  <style>body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }</style>
+  <script src="/corgents/widget.js"></script>
+</head>
+<body>
+  <h1>express-auth</h1>
+  <form id="login">
+    <input name="email" type="email" placeholder="you@example.com" required>
+    <input name="password" type="password" placeholder='password: "demo"' required>
+    <button>Sign in</button>
+  </form>
+  <p id="status">Signed out.</p>
+  <p>Once the widget is added, ask: "What are my orders?", "Cancel order ord_2".</p>
+
+  <script>
+    const status = document.getElementById('status');
+    if (localStorage.accessToken) status.textContent = 'Signed in.';
+
+    document.getElementById('login').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(event.target));
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) return (status.textContent = data.error);
+      localStorage.accessToken = data.token;
+      status.textContent = 'Signed in.';
+    });
+  </script>
+</body>
+</html>

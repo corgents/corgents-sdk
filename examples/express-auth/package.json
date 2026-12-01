@@ -1,0 +1,19 @@
+{
+  "name": "example-express-auth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Corgents example: a plain Express API with JWT-protected routes to add Corgents to.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "@corgents/core": "^0.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "corgents": "^0.1.0"
+  }
+}

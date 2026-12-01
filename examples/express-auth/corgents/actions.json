@@ -1,0 +1,74 @@
+{
+  "name": "example-express-auth",
+  "version": "1.0.0",
+  "actions": [
+    {
+      "id": "auth_login_post",
+      "description": "POST /api/auth/login | body: email, password",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "params": {
+        "email": {
+          "type": "any",
+          "required": false
+        },
+        "password": {
+          "type": "any",
+          "required": false
+        }
+      },
+      "tags": [
+        "auth",
+        "post",
+        "public",
+        "login"
+      ]
+    },
+    {
+      "id": "profile_get",
+      "description": "GET /api/profile",
+      "method": "GET",
+      "path": "/api/profile",
+      "params": {},
+      "tags": [
+        "profile",
+        "get",
+        "authenticated"
+      ]
+    },
+    {
+      "id": "orders_get",
+      "description": "GET /api/orders | query: status",
+      "method": "GET",
+      "path": "/api/orders",
+      "params": {
+        "status": {
+          "type": "any",
+          "required": false
+        }
+      },
+      "tags": [
+        "orders",
+        "get",
+        "authenticated"
+      ]
+    },
+    {
+      "id": "orders_cancel_post_by_orderId",
+      "description": "POST /api/orders/:orderId/cancel (path params: orderId)",
+      "method": "POST",
+      "path": "/api/orders/:orderId/cancel",
+      "params": {
+        "orderId": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "tags": [
+        "orders",
+        "post",
+        "authenticated"
+      ]
+    }
+  ]
+}
