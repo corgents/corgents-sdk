@@ -1,0 +1,47 @@
+{
+  "name": "corgents",
+  "description": "Corgents CLI: scaffold a project, generate actions from your routes, and install a coding-agent skill.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Chaman Yadav",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chaman56/corgents.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/chaman56/corgents#readme",
+  "bugs": {
+    "url": "https://github.com/chaman56/corgents/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "llm",
+    "cli",
+    "codegen",
+    "claude-code",
+    "agents-md",
+    "corgents"
+  ],
+  "bin": {
+    "corgents": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "templates",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@corgents/core": "^0.1.0",
+    "@corgents/parser": "^0.1.0",
+    "commander": "^12.1.0"
+  }
+}
