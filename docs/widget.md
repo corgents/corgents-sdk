@@ -6,7 +6,7 @@
 <script src="/corgents/widget.js"></script>
 ```
 
-This loads the widget through your own server, so your API key never reaches the browser. Change its name, colours, welcome message and position in the Corgents dashboard.
+This loads the widget through your own server, so your API key never reaches the browser. The widget's title is your project's name. Colours and the welcome message can't be changed from the dashboard yet.
 
 For a full-page chat, link to `/corgents/chat`. This page puts the API key in its HTML, so prefer the script tag on public pages.
 
