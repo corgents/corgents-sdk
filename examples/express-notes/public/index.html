@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes · Corgents example</title>
+  <link rel="stylesheet" href="/styles.css">
+  <!-- The Corgents chat widget, proxied through this server so the API key stays here. -->
+  <script src="/corgents/widget.js" defer></script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <!-- Sign-in -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card">
+      <h1>Notes</h1>
+      <p class="muted">A Corgents example. Sign in with any email and the password <code>demo</code>.</p>
+      <label>Email <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" placeholder="demo" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div id="app-view" class="app" hidden>
+    <aside class="sidebar">
+      <header class="sidebar-head">
+        <h1>Notes</h1>
+        <button id="new-note" class="primary" title="New note (Alt+N)">+ New</button>
+      </header>
+
+      <input id="search" type="search" placeholder="Search notes  (/)" aria-label="Search notes">
+
+      <div class="filters">
+        <div class="segmented" role="tablist" aria-label="Show">
+          <button id="show-active" role="tab" aria-selected="true">Notes</button>
+          <button id="show-archived" role="tab" aria-selected="false">Archive</button>
+        </div>
+        <div id="tags" class="tags" aria-label="Filter by tag"></div>
+      </div>
+
+      <ul id="note-list" class="note-list" aria-label="Notes"></ul>
+      <p id="list-empty" class="muted empty" hidden></p>
+
+      <footer class="sidebar-foot">
+        <span id="user-email" class="muted"></span>
+        <button id="logout" class="link">Sign out</button>
+      </footer>
+    </aside>
+
+    <section id="editor" class="editor" aria-label="Editor">
+      <div id="editor-empty" class="editor-empty muted">
+        <p>Select a note, or create one with <kbd>Alt</kbd>+<kbd>N</kbd>.</p>
+        <p>Ask the assistant (bottom right) to find, write or tidy up your notes.</p>
+      </div>
+
+      <form id="editor-form" hidden>
+        <div class="toolbar">
+          <button type="button" id="back" class="link mobile-only">← Notes</button>
+          <span id="save-status" class="muted" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button type="button" id="toggle-pin" class="ghost">Pin</button>
+          <button type="button" id="toggle-archive" class="ghost">Archive</button>
+          <button type="button" id="delete-note" class="ghost danger">Delete</button>
+        </div>
+        <input id="title" class="title" placeholder="Title" maxlength="200" aria-label="Title">
+        <input id="note-tags" class="note-tags" placeholder="Tags, comma separated" aria-label="Tags">
+        <textarea id="body" class="body" placeholder="Start writing…" aria-label="Note text"></textarea>
+        <p id="meta" class="muted meta"></p>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
